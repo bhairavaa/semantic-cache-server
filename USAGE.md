@@ -13,7 +13,7 @@ cp .env.example .env
 
 docker run -d --name semantic-cache-redis -p 6379:6379 redis:7.4-alpine
 
-uvicorn app.main:app --reload      # app now on http://127.0.0.1:8000
+uvicorn app.main:app --reload --port 8010      # app now on http://127.0.0.1:8010
 ```
 
 No API keys needed — the default config is `LLM_PROVIDER=mock`, `EMBEDDING_PROVIDER=local`,
@@ -25,7 +25,7 @@ zero-key setup, since it's the L1 cache.
 The only endpoint you need for the core feature:
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/query \
+curl -X POST http://127.0.0.1:8010/api/query \
   -H "Content-Type: application/json" \
   -d '{"query": "What is the capital of France?"}'
 ```
@@ -59,7 +59,7 @@ Try these three in sequence to see all three cache paths:
 
 ## 3. Watch it happen — the dashboard
 
-Open `http://127.0.0.1:8000/dashboard` in a browser. It polls every 3 seconds and shows:
+Open `http://127.0.0.1:8010/dashboard` in a browser. It polls every 3 seconds and shows:
 
 - Hit rate, total requests, exact/semantic/miss counts, estimated cost saved
 - Avg latency by cache layer (bar chart) — this is the number that sells the whole project
@@ -73,7 +73,7 @@ Fire a few queries via curl (or the coalescing burst in §7) and watch the tiles
 Every swap below is a `.env` change + restart — no code changes. Set the value, then:
 
 ```bash
-uvicorn app.main:app --reload   # Ctrl+C and re-run, or let --reload pick up the .env change
+uvicorn app.main:app --reload --port 8010   # Ctrl+C and re-run, or let --reload pick up the .env change
 ```
 
 > `--reload` does **not** re-read `.env` automatically for provider swaps that need reconnecting to
@@ -121,6 +121,8 @@ beyond Docker.
 
 | Endpoint | Purpose |
 |---|---|
+| `GET /` | Redirects to `/dashboard` |
+| `GET /docs` | Interactive Swagger UI — try any endpoint from the browser (`/redoc` is the alternate read-only view) |
 | `GET /healthz` | Liveness — process is up |
 | `GET /readyz` | Readiness — actually pings Redis and the active vector store |
 | `GET /metrics` | Prometheus exposition (HTTP-level metrics + `semantic_cache_*` business metrics) |
@@ -130,8 +132,8 @@ beyond Docker.
 | `POST /api/admin/flush` | Demo reset — clears the L1 cache and stats counters (does not touch L2 vector store entries) |
 
 ```bash
-curl http://127.0.0.1:8000/metrics | grep semantic_cache
-curl -X POST http://127.0.0.1:8000/api/admin/flush
+curl http://127.0.0.1:8010/metrics | grep semantic_cache
+curl -X POST http://127.0.0.1:8010/api/admin/flush
 ```
 
 ## 7. Prove request coalescing
@@ -141,7 +143,7 @@ LLM call:
 
 ```bash
 for i in $(seq 1 8); do
-  curl -s -X POST http://127.0.0.1:8000/api/query \
+  curl -s -X POST http://127.0.0.1:8010/api/query \
     -H "Content-Type: application/json" \
     -d '{"query": "brand new question nobody has asked yet"}' &
 done
