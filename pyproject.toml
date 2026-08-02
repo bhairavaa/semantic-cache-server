@@ -1,0 +1,60 @@
+[project]
+name = "semantic-cache-server"
+version = "0.1.0"
+description = "Semantic cache server: avoid redundant LLM calls via tiered exact + semantic-similarity caching, with pluggable vector store / embedding / LLM backends."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "pydantic-settings",
+    "structlog",
+    "redis",
+    "chromadb",
+    "qdrant-client",
+    "pinecone",
+    "psycopg[binary,pool]",
+    "pgvector",
+    "sentence-transformers",
+    "openai",
+    "anthropic",
+    "tenacity",
+    "prometheus-client",
+    "prometheus-fastapi-instrumentator",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff",
+]
+
+# Config only -- doesn't declare pytest as an install dependency (the dev
+# extra above is trimmed since tests/ isn't part of this repo's public push).
+# Locally, pytest + fakeredis[lua] + httpx + pytest-asyncio (for tests/) and
+# locust (for scripts/locustfile.py) are still needed -- install them
+# manually if setting up a fresh venv; both dirs stay local-only, not pushed.
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+markers = [
+    "integration: requires docker-compose services (redis/qdrant/postgres)",
+    "pinecone_live: requires a real PINECONE_API_KEY, hits Pinecone cloud",
+]
+addopts = "-m \"not integration and not pinecone_live\""
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+ignore = [
+    "B008",   # Depends(...) in argument defaults is FastAPI's own DI idiom, not a bug
+    "BLE001", # intentional blind `except Exception` in health checks / adapter health_check()
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
