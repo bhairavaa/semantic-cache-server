@@ -1,0 +1,65 @@
+<title>Semantic Cache — Dashboard</title>
+<link rel="stylesheet" href="/static/dashboard.css?v=2" />
+
+<h1>Semantic Cache Server</h1>
+<p class="subtitle">Live cache performance — auto-refreshes every 3s</p>
+
+<div class="panel try-panel">
+  <h2>Try it</h2>
+  <form id="try-form" class="try-form">
+    <input type="text" id="try-input" placeholder="Ask a question…" autocomplete="off" required />
+    <button type="submit" id="try-submit">Ask</button>
+  </form>
+  <div id="try-result" class="try-result" style="display: none"></div>
+</div>
+
+<div class="grid">
+  <div class="tile">
+    <div class="label">Hit rate</div>
+    <div class="value good" id="hit-rate">—</div>
+  </div>
+  <div class="tile">
+    <div class="label">Total requests</div>
+    <div class="value" id="total-requests">—</div>
+  </div>
+  <div class="tile">
+    <div class="label">Exact hits (L1)</div>
+    <div class="value" id="exact-hits">—</div>
+  </div>
+  <div class="tile">
+    <div class="label">Semantic hits (L2)</div>
+    <div class="value" id="semantic-hits">—</div>
+  </div>
+  <div class="tile">
+    <div class="label">Misses (LLM calls)</div>
+    <div class="value" id="misses">—</div>
+  </div>
+  <div class="tile">
+    <div class="label">Est. cost saved</div>
+    <div class="value good" id="cost-saved">—</div>
+  </div>
+  <div class="tile">
+    <div class="label">Pruner: entries pruned</div>
+    <div class="value" id="pruner-count">—</div>
+  </div>
+</div>
+
+<div class="panels">
+  <div class="panel">
+    <h2>Avg latency by cache layer (ms)</h2>
+    <canvas id="latency-chart"></canvas>
+  </div>
+  <div class="panel">
+    <h2>Top repeated queries</h2>
+    <table id="top-queries-table">
+      <thead>
+        <tr><th>Query</th><th>Count</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div class="empty" id="top-queries-empty" style="display: none">No queries yet.</div>
+  </div>
+</div>
+
+<script src="/static/vendor/chart.umd.js"></script>
+<script src="/static/dashboard.js?v=3"></script>
