@@ -216,3 +216,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Semantic cache server: local persisted data (Chroma index, etc.)
+/data/
+
+# Test suite stays local-only -- not pushed, to keep the public repo focused
+# on the runnable app. Still fully present and runnable locally via `pytest`.
+tests/*
