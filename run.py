@@ -14,11 +14,11 @@ don't need pgvector, `uvicorn app.main:app --reload` works fine.
 """
 
 import asyncio
-import os
 import sys
 
 import uvicorn
 
+from app.config import get_settings
 from app.main import app
 
 
@@ -30,7 +30,6 @@ class SelectorLoopConfig(uvicorn.Config):
 
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", "8010"))
-    config = SelectorLoopConfig(app, host="127.0.0.1", port=port)
+    config = SelectorLoopConfig(app, host="127.0.0.1", port=get_settings().port)
     server = uvicorn.Server(config)
     server.run()

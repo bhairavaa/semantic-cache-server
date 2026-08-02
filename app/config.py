@@ -63,6 +63,9 @@ class Settings(BaseSettings):
     app_name: str = "semantic-cache-server"
     log_level: str = "INFO"
     environment: Literal["development", "production", "test"] = "development"
+    # Only consumed by run.py -- the uvicorn CLI has no way to read .env for
+    # its own --port, so `uvicorn app.main:app` ignores this and uses 8000.
+    port: int = 8010
 
 
 @lru_cache

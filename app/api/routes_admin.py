@@ -1,11 +1,16 @@
 from pathlib import Path
 
 from fastapi import APIRouter, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
 router = APIRouter(tags=["admin"])
+
+
+@router.get("/")
+async def root() -> RedirectResponse:
+    return RedirectResponse(url="/dashboard")
 
 
 @router.get("/dashboard")
