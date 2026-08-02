@@ -72,9 +72,11 @@ it's never seen verbatim before, and the cost-saved counter grows without a sing
 **4. L2 semantic match** — a different phrasing again (similarity 0.908) — hit rate now 75%:
 ![L2 semantic match, second paraphrase](images/semantic_search_2.png)
 
-**5. L2 semantic match** — even a two-word fragment (similarity 0.929) still matches — hit rate
-80% after five requests, on a single real LLM call:
-![L2 semantic match, third paraphrase](images/semantic_search_3.png)
+**5. L2 semantic match, and the latency payoff** — even a typo'd fragment ("what capital of India
+?") still matches (similarity 0.972); the **latency-by-cache-layer chart** now shows all three
+tiers side by side — exact/semantic hits in milliseconds vs. the miss bar reaching into seconds,
+at an 85.7% hit rate:
+![Latency comparison across all three cache layers](images/semantic_search_latency.png)
 
 ## Tech stack
 
