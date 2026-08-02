@@ -223,3 +223,4 @@ __marimo__/
 # Test suite stays local-only -- not pushed, to keep the public repo focused
 # on the runnable app. Still fully present and runnable locally via `pytest`.
 tests/*
+scripts/*
