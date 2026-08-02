@@ -79,9 +79,32 @@ the entire dependency tree (for exact reproducibility) is in [`requirements.txt`
 For a package-by-package breakdown of exactly which files use what (and which of the 154 pinned
 packages are transitive rather than a deliberate choice), see [`DEPENDENCIES.md`](DEPENDENCIES.md).
 
+## Screenshots
+
+Five requests against the same underlying fact, fired back-to-back through the dashboard's **Try
+it** panel — watch the hit rate climb from 0% to 80% as the cache learns to recognize paraphrases
+it's never seen verbatim before, and the cost-saved counter grows without a single extra LLM call.
+
+**1. Cache miss** — first time this question is asked, nothing cached yet, so it calls the LLM (~10s):
+![Cache miss — calls the LLM](images/cache_miss.png)
+
+**2. L1 exact match** — the exact same question again — instant Redis hit (3.5ms, $0.000032 saved):
+![L1 exact match — Redis hit](images/redis_exact_match.png)
+
+**3. L2 semantic match** — a paraphrase, never asked before — vector search finds it anyway (similarity 0.942):
+![L2 semantic match](images/semantic_search.png)
+
+**4. L2 semantic match** — a different phrasing again (similarity 0.908) — hit rate now 75%:
+![L2 semantic match, second paraphrase](images/semantic_search_2.png)
+
+**5. L2 semantic match** — even a two-word fragment (similarity 0.929) still matches — hit rate
+80% after five requests, on a single real LLM call:
+![L2 semantic match, third paraphrase](images/semantic_search_3.png)
+
 ## Table of contents
 
 - [Tech stack](#tech-stack)
+- [Screenshots](#screenshots)
 - [Getting started](#getting-started)
 - [Trying the other vector stores](#trying-the-other-vector-stores)
 - [Request lifecycle](#request-lifecycle)
