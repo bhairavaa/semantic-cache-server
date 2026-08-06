@@ -18,6 +18,30 @@
 A tiered caching layer that sits in front of an LLM and avoids redundant calls by detecting
 semantically similar prior questions, not just identical ones.
 
+## Screenshots
+
+Five requests against the same underlying fact, fired back-to-back through the dashboard's **Try
+it** panel — watch the hit rate climb from 0% to 80% as the cache learns to recognize paraphrases
+it's never seen verbatim before, and the cost-saved counter grows without a single extra LLM call.
+
+**1. Cache miss** — first time this question is asked, nothing cached yet, so it calls the LLM (~10s):
+![Cache miss — calls the LLM](images/cache_miss.png)
+
+**2. L1 exact match** — the exact same question again — instant Redis hit (3.5ms, $0.000032 saved):
+![L1 exact match — Redis hit](images/redis_exact_match.png)
+
+**3. L2 semantic match** — a paraphrase, never asked before — vector search finds it anyway (similarity 0.942):
+![L2 semantic match](images/semantic_search.png)
+
+**4. L2 semantic match** — a different phrasing again (similarity 0.908) — hit rate now 75%:
+![L2 semantic match, second paraphrase](images/semantic_search_2.png)
+
+**5. L2 semantic match, and the latency payoff** — even a typo'd fragment ("what capital of India
+?") still matches (similarity 0.972); the **latency-by-cache-layer chart** now shows all three
+tiers side by side — exact/semantic hits in milliseconds vs. the miss bar reaching into seconds,
+at an 85.7% hit rate:
+![Latency comparison across all three cache layers](images/semantic_search_latency.png)
+
 - **L1 — Redis exact-match**: hash of the normalized query, sub-5ms lookups for literal repeats.
 - **L2 — Vector similarity search**: embeds the query and searches for a near-duplicate above a
   similarity threshold, so paraphrases hit the cache too.
@@ -53,30 +77,6 @@ Production-hardening pieces are in too:
 - **Rate limiting** — Redis fixed-window counter per client IP.
 - **Prometheus metrics** at `/metrics` (HTTP-level via `prometheus-fastapi-instrumentator` + custom
   business counters for cache hit types, LLM calls, and estimated cost saved).
-
-## Screenshots
-
-Five requests against the same underlying fact, fired back-to-back through the dashboard's **Try
-it** panel — watch the hit rate climb from 0% to 80% as the cache learns to recognize paraphrases
-it's never seen verbatim before, and the cost-saved counter grows without a single extra LLM call.
-
-**1. Cache miss** — first time this question is asked, nothing cached yet, so it calls the LLM (~10s):
-![Cache miss — calls the LLM](images/cache_miss.png)
-
-**2. L1 exact match** — the exact same question again — instant Redis hit (3.5ms, $0.000032 saved):
-![L1 exact match — Redis hit](images/redis_exact_match.png)
-
-**3. L2 semantic match** — a paraphrase, never asked before — vector search finds it anyway (similarity 0.942):
-![L2 semantic match](images/semantic_search.png)
-
-**4. L2 semantic match** — a different phrasing again (similarity 0.908) — hit rate now 75%:
-![L2 semantic match, second paraphrase](images/semantic_search_2.png)
-
-**5. L2 semantic match, and the latency payoff** — even a typo'd fragment ("what capital of India
-?") still matches (similarity 0.972); the **latency-by-cache-layer chart** now shows all three
-tiers side by side — exact/semantic hits in milliseconds vs. the miss bar reaching into seconds,
-at an 85.7% hit rate:
-![Latency comparison across all three cache layers](images/semantic_search_latency.png)
 
 ## Tech stack
 

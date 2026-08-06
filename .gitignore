@@ -224,3 +224,7 @@ __marimo__/
 # on the runnable app. Still fully present and runnable locally via `pytest`.
 tests/*
 scripts/*
+
+# Personal interview-prep notes -- not part of the app, not for GitHub.
+/interview-prep/
+/interview-prep-conversations/
